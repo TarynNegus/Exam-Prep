@@ -1,0 +1,56 @@
+{
+  "name": "Smart Buy Furniture",
+  "url": "https://www.smartbuyfurniture.co.nz",
+  "email": "sales@smartbuyfurniture.co.nz",
+  "showPrices": true,
+  "formEndpoint": "",
+  "facebook": "https://www.facebook.com/profile.php?id=100076363407228",
+  "instagram": "https://www.instagram.com/furnituresmartbuy/",
+  "menu": [
+    { "title": "Home", "link": "/" },
+    { "title": "Bedroom", "items": [
+      { "title": "Bed Frames", "link": "/collections/bed-frames" },
+      { "title": "Bedside Tables", "link": "/collections/bedside-tables" },
+      { "title": "Bunk Beds", "link": "/collections/bunk-beds" },
+      { "title": "Headboards", "link": "/collections/headboards" },
+      { "title": "Lowboys", "link": "/collections/drawer-lowboy" },
+      { "title": "Slimboys", "link": "/collections/drawer-slimboys" },
+      { "title": "Tallboys", "link": "/collections/drawer-tallboy" },
+      { "title": "Cotton Duvet Inners", "link": "/collections/cotton-duvet-inners" }
+    ] },
+    { "title": "Dining", "items": [
+      { "title": "Bar Stools", "link": "/collections/barstools" },
+      { "title": "Dining Chairs", "link": "/collections/dining-chairs" },
+      { "title": "Dining Tables", "link": "/collections/dining-tables" },
+      { "title": "Sideboard/Buffet", "link": "/collections/sideboards" }
+    ] },
+    { "title": "Lounge", "items": [
+      { "title": "Armchairs", "link": "/collections/armchairs" },
+      { "title": "Bookcases", "link": "/collections/bookcases" },
+      { "title": "Coffee Tables", "link": "/collections/coffee-tables" },
+      { "title": "Couches", "link": "/collections/couches" },
+      { "title": "Customisable Lounge Suites", "link": "/pages/customisable-lounge-suites" },
+      { "title": "Entertainment Units", "link": "/collections/entertainment-units" },
+      { "title": "Hall Tables/Consol Tables", "link": "/collections/hall-tables" },
+      { "title": "Lift Chairs", "link": "/collections/lift-chairs" },
+      { "title": "Mirrors", "link": "/collections/mirrors" },
+      { "title": "Occasional Chairs", "link": "/collections/armchairs" },
+      { "title": "Recliners", "link": "/collections/recliners" },
+      { "title": "Side Tables / Lamp Tables", "link": "/collections/side-tables" },
+      { "title": "Sofa Beds", "link": "/collections/sofa-bed-nz" }
+    ] },
+    { "title": "Rugs", "link": "/collections/rugs" },
+    { "title": "Outdoor", "items": [
+      { "title": "Bean bags", "link": "/collections/bean-bag-filler-nz" },
+      { "title": "Outdoor Furniture", "link": "/collections/outdoor-furniture-1" },
+      { "title": "Outdoor Lighting", "link": "/collections/outdoor-lighting" },
+      { "title": "Outdoor Rugs", "link": "/collections/outdoor-rugs" },
+      { "title": "Umbrellas and Umbrella Stands", "link": "/collections/umbrellas-and-umbrella-stands" }
+    ] },
+    { "title": "BedsRUs", "link": "/pages/customisable-couches" },
+    { "title": "Stores", "link": "/pages/branches" },
+    { "title": "Contact", "link": "/pages/contact" }
+  ],
+  "footerLinks": [{ "title": "Refund Policy", "link": "/pages/refund-policy" }],
+  "homeCollections": ["bedroom", "dining-room", "living-room"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "smart-buy-furniture",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && node scripts/preview.mjs",
+    "check": "node scripts/build.mjs && node scripts/check.mjs",
+    "import": "node scripts/import-from-shopify.mjs"
+  }
+}
