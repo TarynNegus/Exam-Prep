@@ -1,4 +1,5 @@
 import { hasSubscription } from "@/lib/access";
+import { isFamilyMember } from "@/lib/family";
 import { db } from "@/lib/db";
 import { openBillingPortal, startCheckout } from "@/lib/billing-actions";
 import { findPlan, PLANS } from "@/lib/plans";
@@ -25,6 +26,15 @@ export default async function BillingPage({
   const fake = fakeBillingEnabled();
   const purchasable = (plan: (typeof PLANS)[number]) => fake || planPurchasable(plan);
   const available = PLANS.some(purchasable);
+
+  if (isFamilyMember(user.email)) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <h1 className="text-3xl font-bold">Subscription</h1>
+        <p className="card">You have family access: every topic, full paper and practice test is unlocked.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

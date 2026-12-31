@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/session";
+import { familyMode } from "@/lib/family";
 import { PLANS } from "@/lib/plans";
 
 const STEPS = [
@@ -24,6 +25,7 @@ const STEPS = [
 
 export default async function Home() {
   if (await currentUser()) redirect("/dashboard");
+  const family = familyMode();
 
   return (
     <div className="space-y-16">
@@ -36,8 +38,12 @@ export default async function Home() {
           and examiner reports.
         </p>
         <div className="mt-8 flex justify-center gap-3">
-          <Link href="/signup" className="btn-primary px-6 py-3 text-base">Start for free</Link>
-          <Link href="/login" className="btn-secondary px-6 py-3 text-base">Log in</Link>
+          <Link href="/signup" className="btn-primary px-6 py-3 text-base">
+            {family ? "Create account" : "Start for free"}
+          </Link>
+          <Link href="/login" className="btn-secondary px-6 py-3 text-base">
+            Log in
+          </Link>
         </div>
       </section>
 
@@ -51,23 +57,27 @@ export default async function Home() {
         ))}
       </section>
 
-      <section>
-        <h2 className="mb-6 text-center text-2xl font-bold">Pricing</h2>
-        <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
-          <div className="card">
-            <h3 className="font-semibold">Free</h3>
-            <p className="my-2 text-3xl font-bold">$0</p>
-            <p className="text-sm text-slate-600">The first topics of every subject, with full feedback.</p>
-          </div>
-          {PLANS.map((plan) => (
-            <div key={plan.id} className="card border-brand-600">
-              <h3 className="font-semibold">{plan.name}</h3>
-              <p className="my-2 text-3xl font-bold">{plan.priceLabel}</p>
-              <p className="text-sm text-slate-600">{plan.description}</p>
+      {family ? (
+        <p className="text-center text-sm text-slate-500">This is a private site for family use.</p>
+      ) : (
+        <section>
+          <h2 className="mb-6 text-center text-2xl font-bold">Pricing</h2>
+          <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
+            <div className="card">
+              <h3 className="font-semibold">Free</h3>
+              <p className="my-2 text-3xl font-bold">$0</p>
+              <p className="text-sm text-slate-600">The first topics of every subject, with full feedback.</p>
             </div>
-          ))}
-        </div>
-      </section>
+            {PLANS.map((plan) => (
+              <div key={plan.id} className="card border-brand-600">
+                <h3 className="font-semibold">{plan.name}</h3>
+                <p className="my-2 text-3xl font-bold">{plan.priceLabel}</p>
+                <p className="text-sm text-slate-600">{plan.description}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

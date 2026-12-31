@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { db } from "./db";
+import { isFamilyMember } from "./family";
 import { findPlan } from "./plans";
 import { requireUser } from "./session";
 import { appUrl, fakeBillingEnabled, planPurchasable, stripe, stripePrice } from "./stripe";
@@ -10,6 +11,7 @@ export async function startCheckout(planId: string) {
   const user = await requireUser();
   const plan = findPlan(planId);
   if (!plan) throw new Error("Unknown plan");
+  if (isFamilyMember(user.email)) redirect("/billing"); // family members already have everything
 
   if (fakeBillingEnabled()) {
     const days = plan.id === "annual" ? 365 : 30;
