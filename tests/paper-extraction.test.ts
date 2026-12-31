@@ -102,13 +102,20 @@ describe("createFigureCropper", () => {
 
     const out = join(dir, "figure.png");
     const crop = createFigureCropper(pdf);
-    expect(await crop({ page: 1, left: 50 / 600, top: 50 / 800, right: 250 / 600, bottom: 250 / 800 }, out)).toBe(true);
+    const box = { page: 1, left: 50 / 600, top: 50 / 800, right: 250 / 600, bottom: 250 / 800 };
+    expect(await crop(box, out)).toBe(out);
     const { width, height } = await sharp(out).metadata();
     expect(width! / height!).toBeCloseTo(((200 / 600 + 0.02) * 600) / ((200 / 800 + 0.02) * 800), 1);
     // The centre of the crop is inside the black square.
     const { data, info } = await sharp(out).raw().toBuffer({ resolveWithObject: true });
     const centre = (Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) * info.channels;
     expect(data[centre]).toBeLessThan(50);
-    expect(await crop({ page: 9, left: 0, top: 0, right: 1, bottom: 1 }, out)).toBe(false);
+    expect(await crop({ page: 9, left: 0, top: 0, right: 1, bottom: 1 }, out)).toBeNull();
+
+    // Without a path the figure comes back embedded, for private papers.
+    const embedded = await crop(box, null);
+    expect(embedded).toMatch(/^data:image\/png;base64,/);
+    const bytes = Buffer.from(embedded!.split(",")[1], "base64");
+    expect((await sharp(bytes).metadata()).width).toBe(width);
   });
 });

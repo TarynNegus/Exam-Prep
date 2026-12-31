@@ -4,16 +4,21 @@ import { z } from "zod";
 
 const markingPoint = z.object({ text: z.string().min(1), marks: z.number().int().min(0) });
 
-/** An image shown with a question or part. Files live in public/figures/. */
+/** An embedded image: how private past-paper figures are stored, so they never become public files. */
+const DATA_IMAGE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+
+/** An image shown with a question or part: a file in public/figures/, or an embedded image. */
 export const figureSchema = z.object({
   src: z
     .string()
-    .regex(/^[\w-]+(\/[\w.-]+)*\.(svg|png|jpe?g|webp)$/, "figure src must be a path like 0625/circuit-1.svg")
-    .describe("Path inside public/figures/"),
+    .refine(
+      (src) => /^[\w-]+(\/[\w.-]+)*\.(svg|png|jpe?g|webp)$/.test(src) || DATA_IMAGE.test(src),
+      "figure src must be a path like 0625/circuit-1.svg or an embedded data:image",
+    )
+    .describe("Path inside public/figures/, or a data:image URI for private papers"),
   alt: z.string().min(1).describe("Text description for screen readers"),
   caption: z.string().default("").describe('e.g. "Fig. 1.1"'),
 });
-
 
 const part = z
   .object({
@@ -101,7 +106,7 @@ export const contentFileSchema = z
           ref: z.string().min(1),
           title: z.string().min(1),
           summary: z.string().default(""),
-          section: z.string().default("").describe("Group of topics that unlock in order, e.g. a paper's content"),
+          section: z.string().default("").describe("Group of topics shown together, e.g. a paper's content"),
         }),
       )
       .min(1),

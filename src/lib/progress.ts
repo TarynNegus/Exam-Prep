@@ -1,5 +1,5 @@
-// Pure progress logic: how far a student is through each syllabus topic, which
-// topics are unlocked, and when full past papers become available.
+// Pure progress logic: how far a student is through each syllabus topic and
+// which topics the free plan includes. Topics, papers and tests have no order locks.
 
 /** Minimum score across attempted parts for a topic to count as complete. */
 export const TOPIC_PASS_PERCENT = 60;
@@ -77,33 +77,9 @@ export function computeTopicProgress(
   return result;
 }
 
-/**
- * Topics unlock in syllabus order within their section: each requires the
- * previous topic in the same section to be complete. Sections are independent,
- * so students can follow the papers they are taking.
- */
-export function unlockedTopicIds(
-  orderedTopics: { id: string; section: string }[],
-  progress: Map<string, TopicProgress>,
-): Set<string> {
-  const unlocked = new Set<string>();
-  const blocked = new Set<string>();
-  for (const { id, section } of orderedTopics) {
-    if (blocked.has(section)) continue;
-    unlocked.add(id);
-    if (progress.get(id)?.status !== "COMPLETE") blocked.add(section);
-  }
-  return unlocked;
-}
-
 /** Without a subscription only the first few topics of each section are open. */
 export function isTopicInPlan(indexInSection: number, hasSubscription: boolean): boolean {
   return hasSubscription || indexInSection < FREE_TOPICS_PER_SECTION;
-}
-
-/** A full past paper opens once every topic it assesses is complete. */
-export function paperUnlocked(paperTopicIds: Iterable<string>, progress: Map<string, TopicProgress>): boolean {
-  return [...paperTopicIds].every((id) => progress.get(id)?.status === "COMPLETE");
 }
 
 export function overallPercent(progress: Map<string, TopicProgress>): number {
@@ -139,7 +115,7 @@ export interface NeighbourTopic {
   ref: string;
   title: string;
   section: string;
-  /** False when the topic is locked, outside the plan, or has no questions yet. */
+  /** False when the topic is outside the plan or has no questions yet. */
   open: boolean;
   /** Why it cannot be opened, for the button's hint. */
   reason: string | null;
@@ -147,21 +123,14 @@ export interface NeighbourTopic {
 
 /** The topics before and after `topicId` in the student's ordered topic list. */
 export function topicNeighbours(
-  topics: { id: string; ref: string; title: string; section: string; unlocked: boolean; inPlan: boolean; progress: { totalParts: number } }[],
+  topics: { id: string; ref: string; title: string; section: string; inPlan: boolean; progress: { totalParts: number } }[],
   topicId: string,
 ): { previous: NeighbourTopic | null; next: NeighbourTopic | null } {
   const index = topics.findIndex((t) => t.id === topicId);
   const describe = (i: number): NeighbourTopic | null => {
     const t = topics[i];
     if (index < 0 || !t) return null;
-    const reason =
-      t.progress.totalParts === 0
-        ? "No questions yet"
-        : !t.inPlan
-          ? "Subscribe to unlock"
-          : !t.unlocked
-            ? "Complete the previous topic to unlock"
-            : null;
+    const reason = t.progress.totalParts === 0 ? "No questions yet" : !t.inPlan ? "Subscribe to unlock" : null;
     return { id: t.id, ref: t.ref, title: t.title, section: t.section, open: reason === null, reason };
   };
   return { previous: describe(index - 1), next: describe(index + 1) };

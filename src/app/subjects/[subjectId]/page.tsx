@@ -122,8 +122,7 @@ export default async function SubjectPage({
         <ProgressBar percent={overallPercent} label="Syllabus topics complete" />
         <p className="mt-3 text-xs text-slate-500">
           A topic is complete when you have answered at least {TOPIC_MIN_PARTS} of its questions with an overall score
-          of {TOPIC_PASS_PERCENT}% or more. Completing a topic unlocks the next one
-          {sections.length > 1 ? " in the same section" : ""}.
+          of {TOPIC_PASS_PERCENT}% or more. You can work through the topics in any order.
         </p>
       </div>
 
@@ -137,7 +136,7 @@ export default async function SubjectPage({
               )}
               <ol className="space-y-3">
                 {section.topics.map((topic) => {
-                  const available = topic.unlocked && topic.inPlan && topic.progress.totalParts > 0;
+                  const available = topic.inPlan && topic.progress.totalParts > 0;
                   return (
                     <li
                       key={topic.id}
@@ -164,8 +163,6 @@ export default async function SubjectPage({
                           <Link href="/billing" className="btn-secondary">
                             Upgrade to unlock
                           </Link>
-                        ) : !topic.unlocked ? (
-                          <Badge>Complete the previous topic first</Badge>
                         ) : (
                           <Link href={`/practice/${topic.id}`} className="btn-primary">
                             {topic.progress.status === "NOT_STARTED"
@@ -195,8 +192,8 @@ export default async function SubjectPage({
         <h2 className="mb-1 text-xl font-semibold">Full past papers</h2>
         <p className="mb-4 text-sm text-slate-600">
           {subscribed
-            ? "Each paper unlocks once you have completed every topic it covers. Sit it under timed conditions."
-            : "Full past papers are part of the subscription. Each one unlocks once you have completed the topics it covers."}
+            ? "Sit any paper under timed conditions, or take a practice test drawn from every question for a paper."
+            : "Full past papers and practice tests are part of the subscription."}
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           {components.map((component) => (
@@ -232,7 +229,7 @@ export default async function SubjectPage({
                     </form>
                   ) : (
                     <p className="text-xs text-slate-500">
-                      Randomised practice tests unlock once you complete the topics this paper covers.
+                      Randomised practice tests are part of the subscription.
                     </p>
                   )}
                 </div>

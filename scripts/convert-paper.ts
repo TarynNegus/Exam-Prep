@@ -2,7 +2,11 @@
 //
 // npm run content:convert -- \
 //   --subject content/igcse-0610-biology.json --component 2 --series "June 2024" --variant 22 \
-//   --paper qp.pdf --mark-scheme ms.pdf [--examiner-report er.pdf]
+//   --paper qp.pdf --mark-scheme ms.pdf [--examiner-report er.pdf] [--private]
+//
+// --private: for papers used only for private study. Figures are embedded in the
+// draft instead of saved in public/figures/, and merging adds the paper to the
+// subject's private pack in content/private/, which git ignores.
 //
 // Writes content/drafts/<code>-<series>-<variant>.json and crops each figure
 // into public/figures/. Check both against the PDFs, then add the paper to the
@@ -27,6 +31,7 @@ async function main() {
       paper: { type: "string" },
       "mark-scheme": { type: "string" },
       "examiner-report": { type: "string" },
+      private: { type: "boolean", default: false },
     },
   });
   for (const required of ["subject", "component", "series", "variant", "paper", "mark-scheme"] as const) {
@@ -58,7 +63,9 @@ async function main() {
   const slug = `${subject.subject.code}-${info.series}-${info.variant}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const figureDir = `${subject.subject.code}/${slug}`;
   const crop = createFigureCropper(args.paper!);
+  const isPrivate = args.private === true;
   const { paper, skipped } = await toContentPaper(extraction, info, async (figure, name) => {
+    if (isPrivate) return crop(figure, null); // embedded, never a public file
     const src = `${figureDir}/${name}.png`;
     return (await crop(figure, join("public", "figures", src))) ? src : null;
   });
@@ -72,14 +79,32 @@ async function main() {
   const out = join(dir, `${slug}.json`);
   writeFileSync(
     out,
-    JSON.stringify({ subjectFile: basename(subjectFile), paper, review: { warnings: extraction.warnings, skipped, problems } }, null, 2) + "\n",
+    JSON.stringify(
+      {
+        subjectFile: basename(subjectFile),
+        private: isPrivate,
+        paper,
+        review: { warnings: extraction.warnings, skipped, problems },
+      },
+      null,
+      2,
+    ) + "\n",
   );
 
   const parts = paper.questions.reduce((n, q) => n + q.parts.length, 0);
-  const figures = paper.questions.reduce((n, q) => n + q.figures.length + q.parts.reduce((m, p) => m + p.figures.length, 0), 0);
-  console.log(`\nDraft written to ${out}: ${paper.questions.length} questions, ${parts} parts, ${figures} figures in public/figures/${figureDir}.`);
+  const figures = paper.questions.reduce(
+    (n, q) => n + q.figures.length + q.parts.reduce((m, p) => m + p.figures.length, 0),
+    0,
+  );
+  console.log(
+    `\nDraft written to ${out}: ${paper.questions.length} questions, ${parts} parts, ${figures} figures ${isPrivate ? "embedded in the draft" : `in public/figures/${figureDir}`}.`,
+  );
   if (figures) console.log("Check each cropped figure includes its labels and nothing from neighbouring questions.");
-  for (const [heading, list] of [["Skipped", skipped], ["Check", extraction.warnings], ["Must fix before merging", problems]] as const) {
+  for (const [heading, list] of [
+    ["Skipped", skipped],
+    ["Check", extraction.warnings],
+    ["Must fix before merging", problems],
+  ] as const) {
     if (list.length) console.log(`\n${heading}:\n${list.map((l) => `  - ${l}`).join("\n")}`);
   }
 }

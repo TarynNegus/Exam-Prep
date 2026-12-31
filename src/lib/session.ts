@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db } from "./db";
+import { mayUseSite } from "./family";
 
 const COOKIE = "session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
@@ -39,7 +40,9 @@ export const currentUser = cache(async () => {
   try {
     const { payload } = await jwtVerify(token, secret());
     if (!payload.sub) return null;
-    return await db.user.findUnique({ where: { id: payload.sub } });
+    const user = await db.user.findUnique({ where: { id: payload.sub } });
+    // In family-only mode, anyone not on the list is treated as logged out.
+    return user && mayUseSite(user.email) ? user : null;
   } catch {
     return null;
   }

@@ -4,10 +4,10 @@ A subscription-based web platform that helps students prepare for **Cambridge IG
 
 Each subject is broken into the content sections of its Cambridge syllabus. Students:
 
-1. **Work through the syllabus topic by topic.** Topics unlock in syllabus order.
+1. **Work through the syllabus topic by topic**, in any order.
 2. **Practise exam-style questions** taken from past papers and tagged by topic.
 3. **Get feedback from the mark scheme and the examiner's report** after every answer.
-4. **Sit full, timed past papers** once every topic is complete. Results are broken down by syllabus topic.
+4. **Sit full, timed past papers** whenever you are ready. Results are broken down by syllabus topic.
 
 ## How it works
 
@@ -34,7 +34,7 @@ So that students can't simply learn the answers:
 - **Practice sets.** Each visit to a topic deals a set of 5 questions from every question on that topic, starting with ones the student hasn't tried or scored lowest on. The set lives in the URL (`?set=<seed>-<time>`), so reloading after answering shows the same set. **New set** deals another.
 - **Shuffled options.** Multiple-choice options appear in a different order in each set, relabelled A–D. The mark scheme line is relabelled to match.
 - **Number variants.** A numeric part can be a template whose numbers change in each set and when the student presses **Try again**. The answer and mark scheme are recalculated for the numbers shown.
-- **Randomised practice tests.** Once every topic a component covers is complete, subscribers can start a timed practice test. Questions are drawn at random from that component's papers and question banks, and use shuffled options and new numbers.
+- **Randomised practice tests.** Subscribers can start a timed practice test for any paper. Questions are drawn at random from that component's papers and question banks, and use shuffled options and new numbers.
 
 Seed 0 always means "as published". Full past papers are sat exactly as published. Each answer stores the seed of the version the student saw, so it can be re-marked and reviewed later.
 
@@ -49,12 +49,12 @@ Seed 0 always means "as published". Full past papers are sat exactly as publishe
 
 After answering, the student always sees the answer, the mark scheme points and the examiner's report comment.
 
-### Progress and unlocking (`src/lib/progress.ts`)
+### Progress and access (`src/lib/progress.ts`)
 
 - A topic is **complete** when the student has answered at least 3 of its questions (or all of them, if it has fewer) with an overall score of at least 60%. The latest attempt at each question counts.
 - **Paper combinations:** a subject can list the combinations of papers students may take (`routes` in the content file). 9709 offers Papers 1+2, 1+4 or 1+5 at AS Level, and 1+3+4+5 or 1+3+5+6 at A Level. IGCSE Chemistry, Physics and Mathematics offer Core and Extended tiers, and students only practise questions from their own papers. Students choose theirs when they add the subject and only see those topics and papers.
-- Completing a topic unlocks the next one. Topics can be grouped into **sections** (for example one per 9709 paper), and each section unlocks independently, so students can follow the papers they are taking.
-- **Full past papers** each unlock when every topic that paper assesses is complete. They require a subscription.
+- Topics have **no order locks**: every topic in the student's papers can be practised at any time. Topics can be grouped into **sections** (for example one per 9709 paper) to organise the list.
+- **Full past papers** and practice tests can be started at any time. They require a subscription (or family access).
 - **Free plan:** the first 2 topics of each section. **Subscription:** everything.
 
 All of these thresholds are constants at the top of `src/lib/progress.ts`.
@@ -62,6 +62,17 @@ All of these thresholds are constants at the top of `src/lib/progress.ts`.
 ### Subscriptions
 
 Billing uses Stripe Checkout, the Stripe customer portal and a webhook (`/api/stripe/webhook`) that keeps each user's subscription status in sync. When Stripe isn't configured in development, `DEV_FAKE_BILLING=true` lets the Subscribe button activate a plan without payment. This shortcut is always disabled in production.
+
+### Family-only mode (`src/lib/family.ts`)
+
+Set `FAMILY_EMAILS` to a comma-separated list of email addresses (in Vercel: Settings → Environment Variables, then redeploy) to make the site private:
+
+- Only those addresses can create an account or log in. Anyone else is refused, and an existing account that is not on the list is treated as logged out.
+- Listed accounts get full access without paying. Pricing, Upgrade links and the subscription page are hidden.
+- `robots.txt` and a `noindex` tag ask search engines not to list the site.
+- The footer credits Cambridge for past paper material used for private study.
+
+Leave `FAMILY_EMAILS` unset for a public site with subscriptions.
 
 ## Tech stack
 
@@ -199,6 +210,8 @@ npm run content:convert -- \
   --paper 0610_s24_qp_22.pdf --mark-scheme 0610_s24_ms_22.pdf --examiner-report 0610_s24_er.pdf
 ```
 
+Add `--private` for papers used only for private study (see below).
+
 This writes a draft to `content/drafts/` and cuts each diagram, graph or map out of the question paper into `public/figures/` (Claude finds each figure's page and position; `pdftoppm` from poppler renders the page). The draft's `review` section lists anything that could not be converted, points Claude was unsure about, and validation problems. Check that each cropped figure includes its labels and nothing from neighbouring questions. Check the draft against the PDFs, then add it to the subject:
 
 ```bash
@@ -208,11 +221,21 @@ npm run content:import
 
 Each conversion is one Claude API request using Claude Opus 5.5. It typically costs about $1–3 per paper, depending on how many pages the three PDFs have.
 
+### Private past papers
+
+Papers converted with `--private` stay out of the public content:
+
+- **Diagrams are embedded** in the draft as images (`data:image/png;base64,…`) and stored in the database, never as files in `public/figures/`, which anyone could open.
+- **`content:merge` adds them to a private pack**, `content/private/<subject file>`, which holds only papers. `content/private/` and `content/drafts/` are in `.gitignore`, so they are never committed while the repository is public.
+- **`content:import` adds each subject's pack** to the subject before importing. An import without the pack, such as the GitHub database workflow, leaves private papers already in the database untouched.
+
+To load private papers into the live database, run the import from a computer that has the packs, with `DATABASE_URL` and `DIRECT_URL` pointing at Supabase (`npm run content:import`). If the repository is made private, the packs can instead be committed (remove `content/private/` from `.gitignore`) and the database workflow loads them.
+
 The content tests (`tests/content.test.ts`) run on every file in `/content`. They check that each mark scheme covers the part's marks and that each auto-marked part accepts its own model answer.
 
 ## ⚠️ Licensing of Cambridge material
 
-Cambridge past papers, mark schemes, examiner reports and syllabus documents are **copyright of Cambridge University Press & Assessment**. Using them in a commercial, subscription product needs **written permission or a licence from Cambridge**. Do not import real past paper content until you have that permission.
+Cambridge past papers, mark schemes, examiner reports and syllabus documents are **copyright of Cambridge University Press & Assessment**. Using them in a commercial, subscription product needs **written permission or a licence from Cambridge**. Do not import real past paper content into a public or paid site until you have that permission. For private study, use [family-only mode](#family-only-mode-srclibfamilyts) and keep the papers in private packs, as described in [Private past papers](#private-past-papers).
 
 The sample content in `/content` (IGCSE 0460 Geography, 0500 First Language English, 0580 Mathematics, 0610 Biology, 0620 Chemistry and 0625 Physics; AS Level 8021 English General Paper; AS & A Level 9701 Chemistry, 9702 Physics and 9709 Mathematics) is made of **original practice questions written in the Cambridge style**. It contains no reproduced past paper material, and the sample papers are labelled "illustrative". Topic headings follow the published syllabus structure. Check them against the current syllabus documents before launch.
 
@@ -230,7 +253,7 @@ src/
   components/            UI: answer input, feedback panel, timed exam, etc.
   lib/
     marking.ts           pure marking logic
-    progress.ts          pure progress, unlocking and plan rules
+    progress.ts          pure progress and plan rules
     subject-progress.ts  loads a student's progress for a subject
     *-actions.ts         server actions (auth, practice, papers, billing, enrolment)
 tests/                   Vitest unit tests
