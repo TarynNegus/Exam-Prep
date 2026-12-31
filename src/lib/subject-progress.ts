@@ -6,9 +6,7 @@ import {
   computeTopicProgress,
   isTopicInPlan,
   overallPercent,
-  paperUnlocked,
   routeScope,
-  unlockedTopicIds,
   type Route,
   type TopicProgress,
 } from "./progress";
@@ -34,7 +32,6 @@ export interface TopicView {
   summary: string;
   section: string;
   progress: TopicProgress;
-  unlocked: boolean;
   inPlan: boolean;
 }
 
@@ -79,7 +76,6 @@ export async function loadSubjectProgress(subjectId: string, user: User) {
     parts.map((p) => p.id),
   );
   const progress = computeTopicProgress(scopedTopicIds, parts, latest);
-  const unlocked = unlockedTopicIds(scopedTopics, progress);
   const subscribed = hasSubscription(user);
 
   const sectionCounts = new Map<string, number>();
@@ -93,34 +89,15 @@ export async function loadSubjectProgress(subjectId: string, user: User) {
       summary: topic.summary,
       section: topic.section,
       progress: progress.get(topic.id)!,
-      unlocked: unlocked.has(topic.id),
       inPlan: isTopicInPlan(indexInSection, subscribed),
     };
   });
 
-  // Each full paper opens when every topic it assesses is complete.
-  const topicsByPaper = new Map<string, Set<string>>();
-  for (const part of parts) {
-    if (part.question.paper.questionBank) continue;
-    const set = topicsByPaper.get(part.question.paperId) ?? new Set<string>();
-    set.add(part.topicId);
-    topicsByPaper.set(part.question.paperId, set);
-  }
-  // A component's randomised practice test opens when every topic in its question pool is complete.
-  const topicsByComponent = new Map<string, Set<string>>();
-  for (const part of parts) {
-    const set = topicsByComponent.get(part.question.paper.componentId) ?? new Set<string>();
-    set.add(part.topicId);
-    topicsByComponent.set(part.question.paper.componentId, set);
-  }
-  const unlockedComponents = new Set(
-    subscribed
-      ? [...topicsByComponent].filter(([, ids]) => paperUnlocked(ids, progress)).map(([componentId]) => componentId)
-      : [],
-  );
+  // Subscribers can sit any full paper, and a practice test for any paper with questions.
   const unlockedPapers = new Set(
-    subscribed ? [...topicsByPaper].filter(([, ids]) => paperUnlocked(ids, progress)).map(([paperId]) => paperId) : [],
+    subscribed ? parts.filter((p) => !p.question.paper.questionBank).map((p) => p.question.paperId) : [],
   );
+  const unlockedComponents = new Set(subscribed ? parts.map((p) => p.question.paper.componentId) : []);
 
   return {
     subject,

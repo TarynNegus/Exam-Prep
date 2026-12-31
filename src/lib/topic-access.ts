@@ -3,13 +3,13 @@ import type { User } from "@prisma/client";
 import { db } from "./db";
 import { loadSubjectProgress } from "./subject-progress";
 
-/** Returns the topic if the user may practise it (unlocked and within their plan). */
+/** Returns the topic if the user may practise it (within their plan). */
 export async function accessibleTopic(user: User, topicId: string) {
   const topic = await db.topic.findUnique({ where: { id: topicId } });
   if (!topic) return null;
   const data = await loadSubjectProgress(topic.subjectId, user);
   const view = data?.topics.find((t) => t.id === topicId);
-  if (!data || !view || !view.unlocked || !view.inPlan) return null;
+  if (!data || !view || !view.inPlan) return null;
   return { topic, view, subject: data.subject, componentIds: data.componentIds, topics: data.topics };
 }
 

@@ -4,10 +4,10 @@ A subscription-based web platform that helps students prepare for **Cambridge IG
 
 Each subject is broken into the content sections of its Cambridge syllabus. Students:
 
-1. **Work through the syllabus topic by topic.** Topics unlock in syllabus order.
+1. **Work through the syllabus topic by topic**, in any order.
 2. **Practise exam-style questions** taken from past papers and tagged by topic.
 3. **Get feedback from the mark scheme and the examiner's report** after every answer.
-4. **Sit full, timed past papers** once every topic is complete. Results are broken down by syllabus topic.
+4. **Sit full, timed past papers** whenever you are ready. Results are broken down by syllabus topic.
 
 ## How it works
 
@@ -34,7 +34,7 @@ So that students can't simply learn the answers:
 - **Practice sets.** Each visit to a topic deals a set of 5 questions from every question on that topic, starting with ones the student hasn't tried or scored lowest on. The set lives in the URL (`?set=<seed>-<time>`), so reloading after answering shows the same set. **New set** deals another.
 - **Shuffled options.** Multiple-choice options appear in a different order in each set, relabelled A–D. The mark scheme line is relabelled to match.
 - **Number variants.** A numeric part can be a template whose numbers change in each set and when the student presses **Try again**. The answer and mark scheme are recalculated for the numbers shown.
-- **Randomised practice tests.** Once every topic a component covers is complete, subscribers can start a timed practice test. Questions are drawn at random from that component's papers and question banks, and use shuffled options and new numbers.
+- **Randomised practice tests.** Subscribers can start a timed practice test for any paper. Questions are drawn at random from that component's papers and question banks, and use shuffled options and new numbers.
 
 Seed 0 always means "as published". Full past papers are sat exactly as published. Each answer stores the seed of the version the student saw, so it can be re-marked and reviewed later.
 
@@ -49,12 +49,12 @@ Seed 0 always means "as published". Full past papers are sat exactly as publishe
 
 After answering, the student always sees the answer, the mark scheme points and the examiner's report comment.
 
-### Progress and unlocking (`src/lib/progress.ts`)
+### Progress and access (`src/lib/progress.ts`)
 
 - A topic is **complete** when the student has answered at least 3 of its questions (or all of them, if it has fewer) with an overall score of at least 60%. The latest attempt at each question counts.
 - **Paper combinations:** a subject can list the combinations of papers students may take (`routes` in the content file). 9709 offers Papers 1+2, 1+4 or 1+5 at AS Level, and 1+3+4+5 or 1+3+5+6 at A Level. IGCSE Chemistry, Physics and Mathematics offer Core and Extended tiers, and students only practise questions from their own papers. Students choose theirs when they add the subject and only see those topics and papers.
-- Completing a topic unlocks the next one. Topics can be grouped into **sections** (for example one per 9709 paper), and each section unlocks independently, so students can follow the papers they are taking.
-- **Full past papers** each unlock when every topic that paper assesses is complete. They require a subscription.
+- Topics have **no order locks**: every topic in the student's papers can be practised at any time. Topics can be grouped into **sections** (for example one per 9709 paper) to organise the list.
+- **Full past papers** and practice tests can be started at any time. They require a subscription (or family access).
 - **Free plan:** the first 2 topics of each section. **Subscription:** everything.
 
 All of these thresholds are constants at the top of `src/lib/progress.ts`.
@@ -253,7 +253,7 @@ src/
   components/            UI: answer input, feedback panel, timed exam, etc.
   lib/
     marking.ts           pure marking logic
-    progress.ts          pure progress, unlocking and plan rules
+    progress.ts          pure progress and plan rules
     subject-progress.ts  loads a student's progress for a subject
     *-actions.ts         server actions (auth, practice, papers, billing, enrolment)
 tests/                   Vitest unit tests

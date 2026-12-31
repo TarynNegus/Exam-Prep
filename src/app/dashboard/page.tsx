@@ -51,7 +51,7 @@ export default async function DashboardPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {subjects.map(({ subject, topics, overallPercent }) => {
-            const next = topics.find((t) => t.unlocked && t.inPlan && t.progress.status !== "COMPLETE");
+            const next = topics.find((t) => t.inPlan && t.progress.status !== "COMPLETE");
             return (
               <Link key={subject.id} href={`/subjects/${subject.id}`} className="card block hover:border-brand-600">
                 <div className="text-xs font-medium text-slate-500">

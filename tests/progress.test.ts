@@ -4,9 +4,7 @@ import {
   isTopicInPlan,
   topicNeighbours,
   overallPercent,
-  paperUnlocked,
   routeScope,
-  unlockedTopicIds,
   FREE_TOPICS_PER_SECTION,
 } from "@/lib/progress";
 
@@ -50,30 +48,9 @@ describe("computeTopicProgress", () => {
   });
 });
 
-describe("unlocking", () => {
-  const ordered = topics.map((id) => ({ id, section: "" }));
-
-  it("unlocks topics in order up to the first incomplete one", () => {
-    const p = computeTopicProgress(topics, parts, new Map([["a", 2], ["b", 2], ["c", 2]]));
-    expect([...unlockedTopicIds(ordered, p)]).toEqual(["t1", "t2"]);
-  });
-
-  it("unlocks each section independently", () => {
-    const sectioned = [
-      { id: "t1", section: "Pure" },
-      { id: "t2", section: "Pure" },
-      { id: "t3", section: "Statistics" },
-    ];
-    const p = computeTopicProgress(topics, parts, new Map());
-    expect([...unlockedTopicIds(sectioned, p)]).toEqual(["t1", "t3"]);
-  });
-
-  it("unlocks a paper only when every topic it assesses is complete", () => {
-    const partial = computeTopicProgress(topics, parts, new Map([["a", 2], ["b", 2], ["c", 2]]));
-    expect(paperUnlocked(["t1"], partial)).toBe(true);
-    expect(paperUnlocked(["t1", "t2"], partial)).toBe(false);
+describe("plan and overall progress", () => {
+  it("counts the share of complete topics", () => {
     const done = computeTopicProgress(topics, parts, new Map([["a", 2], ["b", 2], ["c", 2], ["e", 3]]));
-    expect(paperUnlocked(["t1", "t2"], done)).toBe(true);
     expect(overallPercent(done)).toBe(100);
   });
 
@@ -118,12 +95,11 @@ describe("routeScope", () => {
 });
 
 describe("topicNeighbours", () => {
-  const t = (id: string, extra: Partial<{ unlocked: boolean; inPlan: boolean; totalParts: number; section: string }> = {}) => ({
+  const t = (id: string, extra: Partial<{ inPlan: boolean; totalParts: number; section: string }> = {}) => ({
     id,
     ref: id,
     title: `Topic ${id}`,
     section: extra.section ?? "",
-    unlocked: extra.unlocked ?? true,
     inPlan: extra.inPlan ?? true,
     progress: { totalParts: extra.totalParts ?? 5 },
   });
@@ -141,7 +117,6 @@ describe("topicNeighbours", () => {
   });
 
   it("explains why a neighbour cannot be opened", () => {
-    expect(topicNeighbours([t("1"), t("2", { unlocked: false })], "1").next?.reason).toBe("Complete the previous topic to unlock");
     expect(topicNeighbours([t("1"), t("2", { inPlan: false })], "1").next?.reason).toBe("Subscribe to unlock");
     expect(topicNeighbours([t("1"), t("2", { totalParts: 0 })], "1").next?.open).toBe(false);
   });
