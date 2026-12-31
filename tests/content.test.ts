@@ -50,7 +50,7 @@ describe.each(readdirSync(dir).filter((f) => f.endsWith(".json")))("content/%s",
 
   it("has an image file for every figure", () => {
     const figures = content.papers.flatMap((p) => p.questions.flatMap((q) => [...q.figures, ...q.parts.flatMap((part) => part.figures)]));
-    for (const figure of figures) {
+    for (const figure of figures.filter((f) => !f.src.startsWith("data:"))) {
       expect(existsSync(join(__dirname, "..", "public", "figures", figure.src)), figure.src).toBe(true);
     }
   });

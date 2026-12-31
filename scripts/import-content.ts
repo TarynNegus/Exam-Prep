@@ -1,9 +1,11 @@
 // Usage: npm run content:import [file.json ...]
-// With no arguments every JSON file in /content is imported.
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+// With no arguments every JSON file in /content is imported. Each subject also gets
+// the papers in its private pack, content/private/<same file name>, if there is one.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { basename, join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { importContent } from "../src/lib/import-content";
+import { mergePrivatePapers, type PaperPack } from "../src/lib/private-content";
 
 async function main() {
   const dir = join(__dirname, "..", "content");
@@ -17,7 +19,11 @@ async function main() {
   try {
     for (const file of files) {
       console.log(`Importing ${file}…`);
-      const summary = await importContent(db, JSON.parse(readFileSync(file, "utf8")));
+      const packPath = join(dir, "private", basename(file));
+      const pack: PaperPack | null = existsSync(packPath) ? JSON.parse(readFileSync(packPath, "utf8")) : null;
+      if (pack) console.log(`  with ${pack.papers.length} private paper(s) from ${packPath}`);
+      const subject = mergePrivatePapers(JSON.parse(readFileSync(file, "utf8")), pack);
+      const summary = await importContent(db, subject);
       console.log(`Imported ${summary.subject}: ${summary.topics} topics, ${summary.parts} question parts`);
     }
   } finally {
